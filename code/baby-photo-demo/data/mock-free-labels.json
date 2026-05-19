@@ -1,0 +1,50 @@
+{
+  "birthday-001": [
+    { "text": "Baby", "confidence": 0.91 },
+    { "text": "Cake", "confidence": 0.86 },
+    { "text": "Birthday", "confidence": 0.8 },
+    { "text": "Party", "confidence": 0.66 }
+  ],
+  "outdoor-001": [
+    { "text": "Baby", "confidence": 0.89 },
+    { "text": "Park", "confidence": 0.86 },
+    { "text": "Grass", "confidence": 0.82 },
+    { "text": "Outdoor", "confidence": 0.79 }
+  ],
+  "home-001": [
+    { "text": "Baby", "confidence": 0.9 },
+    { "text": "Home", "confidence": 0.8 },
+    { "text": "Room", "confidence": 0.73 },
+    { "text": "Family", "confidence": 0.63 }
+  ],
+  "meal-001": [
+    { "text": "Baby", "confidence": 0.92 },
+    { "text": "Food", "confidence": 0.86 },
+    { "text": "Meal", "confidence": 0.82 },
+    { "text": "Tableware", "confidence": 0.74 }
+  ],
+  "sleep-001": [
+    { "text": "Baby", "confidence": 0.93 },
+    { "text": "Sleep", "confidence": 0.88 },
+    { "text": "Bed", "confidence": 0.82 },
+    { "text": "Blanket", "confidence": 0.76 }
+  ],
+  "bath-001": [
+    { "text": "Baby", "confidence": 0.9 },
+    { "text": "Bath", "confidence": 0.86 },
+    { "text": "Water", "confidence": 0.79 },
+    { "text": "Towel", "confidence": 0.73 }
+  ],
+  "play-001": [
+    { "text": "Baby", "confidence": 0.91 },
+    { "text": "Toy", "confidence": 0.87 },
+    { "text": "Playing", "confidence": 0.82 },
+    { "text": "Game", "confidence": 0.68 }
+  ],
+  "health-001": [
+    { "text": "Baby", "confidence": 0.86 },
+    { "text": "Doctor", "confidence": 0.82 },
+    { "text": "Medical", "confidence": 0.78 },
+    { "text": "Clinic", "confidence": 0.71 }
+  ]
+}

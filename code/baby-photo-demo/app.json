@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "萌时光",
+    "slug": "baby-growth-albums",
+    "description": "面向家庭的私密宝宝成长相册与育儿记录 App。",
+    "version": "1.0.0",
+    "platforms": [
+      "ios"
+    ],
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "bundleIdentifier": "com.zhangshuhui.babygrowthalbums",
+      "buildNumber": "13",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "需要访问照片，以便选择宝宝照片、读取拍摄日期并在本机生成成长节点相册。",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "需要访问照片，以便选择宝宝照片并生成本地整理结果。"
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "需要访问照片，以便读取宝宝照片的拍摄日期并生成成长节点相册。"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "426bb557-137d-4910-bd47-e540de8d81f4"
+      }
+    },
+    "owner": "jackshuhui"
+  }
+}
