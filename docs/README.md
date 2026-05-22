@@ -10,3 +10,4 @@
 ## 当前文档
 
 - `product-v1/`：宝宝相册 MVP 产品结构、页面流程、交互说明、mockup 说明、TestFlight 流程记录。
+- `handoff.md`：App Store 提交交接记录，包含这几天的上架推进、当前阻塞和后续收尾顺序。

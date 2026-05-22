@@ -95,6 +95,14 @@ async function getOrCreateScreenshotSet(localizationId) {
   return created.data.id;
 }
 
+async function listScreenshots(setId) {
+  const response = await asc(
+    'GET',
+    `/v1/appScreenshotSets/${setId}/appScreenshots?limit=50&fields[appScreenshots]=fileName,assetDeliveryState`
+  );
+  return response.data || [];
+}
+
 async function uploadScreenshot(setId, filePath) {
   const file = fs.readFileSync(filePath);
   const fileName = path.basename(filePath);
@@ -165,6 +173,7 @@ async function main() {
   console.log(`zh-Hans localization: ${localizationId}`);
   const setId = await getOrCreateScreenshotSet(localizationId);
   console.log(`${SCREENSHOT_DISPLAY_TYPE} screenshot set: ${setId}`);
+  const existingScreenshots = await listScreenshots(setId);
 
   const uploadedIds = [];
   for (const name of SCREENSHOTS) {
@@ -180,12 +189,10 @@ async function main() {
     await waitForProcessing(screenshotId);
   }
 
-  await asc('PATCH', `/v1/appScreenshotSets/${setId}/relationships/appScreenshots`, {
-    data: uploadedIds.map((id) => ({
-      type: 'appScreenshots',
-      id,
-    })),
-  });
+  for (const screenshot of existingScreenshots) {
+    await asc('DELETE', `/v1/appScreenshots/${screenshot.id}`);
+    console.log(`Deleted old screenshot ${screenshot.attributes.fileName}`);
+  }
 
   console.log(`Uploaded ${uploadedIds.length} screenshots.`);
 }
