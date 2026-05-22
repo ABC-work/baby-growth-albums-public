@@ -8,7 +8,9 @@ const ISSUER_ID = 'ea892b9f-f40a-428e-a573-21e20166909c';
 const PRIVATE_KEY_PATH = path.resolve('credentials/ios/AuthKey_5W2GQR4KCS.p8');
 const APP_STORE_VERSION_ID = '5545c0d2-f47c-4b29-92f2-4361737113e9';
 const SCREENSHOT_DISPLAY_TYPE = 'APP_IPHONE_67';
-const SCREENSHOT_DIR = '/Users/zhangshuhui/Desktop/宝宝成长相册-AppStore截图/submit';
+const SCREENSHOT_DIR =
+  process.env.ASC_SCREENSHOT_DIR ||
+  '/Users/zhangshuhui/Desktop/宝宝相册_iOS_App/宝宝成长相册-AppStore截图/submit';
 const SCREENSHOTS = [
   '01-首页-输入出生日期.png',
   '02-成长节点结果.png',
