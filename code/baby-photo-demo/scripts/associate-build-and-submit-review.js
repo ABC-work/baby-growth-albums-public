@@ -8,7 +8,8 @@ const ISSUER_ID = 'ea892b9f-f40a-428e-a573-21e20166909c';
 const PRIVATE_KEY_PATH = path.resolve('credentials/ios/AuthKey_5W2GQR4KCS.p8');
 const APP_ID = '6765923442';
 const APP_STORE_VERSION_ID = '5545c0d2-f47c-4b29-92f2-4361737113e9';
-const BUILD_ID = process.env.ASC_BUILD_ID || '969d2315-3dc9-48c4-b980-858b63c7f0e8';
+const BUILD_ID = process.env.ASC_BUILD_ID || '09d38df3-1d25-411f-80c6-25ec462150fb';
+const SHOULD_SUBMIT = process.env.ASC_SUBMIT_REVIEW === '1';
 
 function base64url(input) {
   return Buffer.from(input).toString('base64url');
@@ -107,6 +108,11 @@ async function main() {
     }
     console.log('Review submission item already exists.');
   });
+
+  if (!SHOULD_SUBMIT) {
+    console.log('Review submission was prepared but not submitted. Set ASC_SUBMIT_REVIEW=1 to submit after App Privacy and Resolution Center are clear.');
+    return;
+  }
 
   const submitted = await asc('PATCH', `/v1/reviewSubmissions/${reviewSubmissionId}`, {
     data: {
