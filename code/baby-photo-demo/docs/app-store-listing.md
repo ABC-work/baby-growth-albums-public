@@ -86,13 +86,13 @@ https://abc-work.github.io/baby-growth-albums-site/support.html
 iOS App Version 1.0 已关联 build：
 
 ```text
-969d2315-3dc9-48c4-b980-858b63c7f0e8
+09d38df3-1d25-411f-80c6-25ec462150fb
 ```
 
 App Store Connect 已写入：
 
 ```text
-subtitle、隐私政策 URL、描述、关键词、支持 URL、审核备注草稿、免费定价、iPhone Accessibility Declaration
+subtitle、隐私政策 URL、描述、关键词、支持 URL、审核备注、免费定价、iPhone Accessibility Declaration、build 1.0.0 (13)
 ```
 
 当前阻塞：
