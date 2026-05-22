@@ -39,5 +39,13 @@ yarn-error.*
 *.tsbuildinfo
 
 # generated native folders
-/ios
 /android
+
+# iOS generated build artifacts
+/ios/Pods/
+/ios/build/
+/ios/DerivedData/
+/ios/*.xcworkspace/xcuserdata/
+/ios/**/*.xcuserdatad/
+/ios/**/*.xcuserdata/
+/ios/**/xcshareddata/WorkspaceSettings.xcsettings

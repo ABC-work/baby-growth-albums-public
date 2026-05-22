@@ -3,7 +3,7 @@
 ## 已完成
 
 1. iOS bundle identifier：`com.zhangshuhui.babygrowthalbums`
-2. iOS build number：`12`
+2. iOS build number：`13`
 3. EAS build 配置：`eas.json`
 4. 宝宝出生日期输入。
 5. 照片选择。
@@ -41,12 +41,17 @@
 37. App Store Connect 截图集已检查：`APP_IPHONE_67` 当前有 4 张截图。
 38. App Store Connect 已设置免费价格。
 39. App Store Connect 已创建 iPhone Accessibility Declaration 草稿：`6ec0f94f-140c-4dcd-9c89-2f367d367996`。
+40. 原生 iOS 工程已固定在仓库：`ios/app.xcodeproj`、`ios/Podfile`、`ios/app/Info.plist`。
+41. 首版已收敛为本机私密宝宝相册：App 内已移除假微信登录、验证码登录、云同步和线上邀请承诺。
+42. `Info.plist` 已移除首版未使用的相机、麦克风和照片写入权限说明，仅保留照片读取权限。
+43. 已加入 `ios/app/PrivacyInfo.xcprivacy`，并添加到 iOS target resources。
+44. App 名称已统一为 `稚光`，版本 `1.0.0`，本地新 build `13`。
 
 ## 上架前必须完成
 
 1. 在 App Store Connect 网页完成无法通过公开 API 写入的 App Privacy 问卷。
-2. 通过 TestFlight 真机测试。
-3. 重新提交 App Review。
+2. 通过 TestFlight 真机测试最新 build。
+3. 选择最新处理完成的 `1.0.0 (13)` build 并重新提交 App Review。
 
 ## 当前提交阻塞
 
@@ -70,6 +75,13 @@ https://appstoreconnect.apple.com/apps/6765923442/appstore/privacy
 npx eas-cli login
 npx eas-cli build --platform ios --profile production
 npx eas-cli submit --platform ios --profile production
+```
+
+也可以使用 package scripts：
+
+```bash
+npm run eas:build:ios
+npm run eas:submit:ios
 ```
 
 当前本地已验证 EAS CLI 可运行，并已成功生成 iOS production build。重新上传新版本时执行：

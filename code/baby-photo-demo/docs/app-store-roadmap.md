@@ -1,265 +1,93 @@
-# App Store 上架路线图
+# App Store 提交状态
 
-日期：2026-04-29  
-项目：宝宝照片整理 App
+日期：2026-05-22
+项目：稚光 iOS App
 
-## 1. 当前阶段
+## 当前结论
 
-当前仍是 Expo Demo / MVP 原型，已经具备：
+当前工程已经不是仅能用 Expo Go 跑的 Demo。仓库内已固定原生 iOS 工程：
 
-1. 手机可运行 Demo。
-2. 8 张母婴主题测试照片。
-3. 统一图像识别 JSON。
-4. mock provider。
-5. 免费标签识别 provider。
-6. OpenAI 可选 provider 骨架。
-7. PRD 初稿。
+1. `ios/app.xcodeproj`
+2. `ios/Podfile`
+3. `ios/app/Info.plist`
+4. `ios/app/PrivacyInfo.xcprivacy`
+5. EAS production build / submit 配置
 
-还不具备 App Store 上架条件。
-
-## 2. 上架目标
-
-把当前 Demo 逐步推进成一个可提交 App Store 审核的 iOS App。
-
-第一版上架建议定位：
+第一版上架定位为：
 
 ```text
-宝宝成长节点相册工具
+本机私密宝宝成长相册与育儿记录工具
 ```
 
-不要定位为儿童直接使用的 App。目标用户是父母，核心功能是根据宝宝出生日期、照片拍摄日期和图像内容，自动生成成长节点相册。
+目标用户是父母或监护人，不面向儿童直接使用。首版不做账号、云同步、微信邀请、家庭社交和付费功能。
 
-## 3. 上架前必须完成
+## 已达到的首版能力
 
-### 3.1 产品功能
+1. 创建宝宝档案，保存昵称、性别、生日或预产期。
+2. 从系统相册主动选择照片或视频。
+3. 读取 EXIF 拍摄日期；读不到时尝试用系统相册 `creationTime`。
+4. 拍摄日期缺失时可手动补充。
+5. 根据宝宝生日自动计算拍摄时年龄。
+6. 根据文件信息做本机场景初分组，并允许手动校正。
+7. 生成本机时光轴和相册筛选。
+8. 支持日记、喂养、睡眠、身高体重等成长记录。
+9. 支持编辑日期、场景和删除本地记录。
+10. 使用 AsyncStorage 本地保存，不自动上传宝宝照片。
+11. App 内有清除本地数据入口。
+12. 隐私政策和支持页已发布到公开 HTTPS URL。
 
-1. 支持用户输入宝宝出生日期。
-2. 接入真实手机相册选择。
-3. 读取照片拍摄日期，优先从 EXIF 获取，读不到时通过 `expo-media-library` 的 `assetId` 获取系统相册 `creationTime`。
-4. 自动计算照片拍摄时宝宝年龄，例如第 30 天、第 90 天、第 100 天、6 个月、1 岁。
-5. 拍摄日期读取失败时，支持用户手动补充日期并重新计算成长节点。
-6. 场景识别不确定时，支持用户手动校正为生日、吃饭、睡觉、出游、家庭合照。
-7. 支持端侧识别照片场景，例如生日、吃饭、睡觉、出游、家庭合照。
-8. 自动生成成长节点相册，例如“宝宝 100 天纪念”“宝宝 6 个月成长记录”“第一次出游”“一岁生日回顾”。
-9. 支持本地保存整理结果。
-10. 支持查看相册列表和单个相册。
-11. 支持编辑 AI/标签识别结果。
-12. 支持删除本地数据。
-13. 图片加载失败时显示占位状态。
+## iOS 上架配置
 
-### 3.2 图像识别
+1. App 名称：`稚光`
+2. Bundle ID：`com.zhangshuhui.babygrowthalbums`
+3. Version：`1.0.0`
+4. Build：`13`
+5. 平台：iPhone only
+6. 照片权限文案：已在 `app.json` 和 `ios/app/Info.plist` 中写入中文说明。
+7. Camera / Microphone / Photo Add 权限：首版未使用，已从 `Info.plist` 移除，避免审核和隐私问卷出现无关权限。
+8. Privacy Manifest：`ios/app/PrivacyInfo.xcprivacy` 已加入原生 target resources。
+9. 非豁免加密：`ITSAppUsesNonExemptEncryption=false`。
 
-免费优先路线：
+## 构建和提交
 
-1. 先接入端侧识别能力。
-2. 将识别标签转换成统一 JSON。
-3. 不默认上传用户照片。
-4. OpenAI 只作为可选增强，且必须明确告知用户。
+EAS production 配置已存在：
 
-当前下一步：
-
-```text
-从 mock-free-labels 迁移到真实端侧识别标签，同时补齐真实照片拍摄日期读取
+```bash
+npm run eas:build:ios
+npm run eas:submit:ios
 ```
 
-### 3.3 隐私
+本地原生归档脚本已加入：
 
-必须准备：
-
-1. 隐私政策网页。
-2. App 内隐私说明。
-3. 照片权限用途说明。
-4. 数据是否上传的说明。
-5. 数据删除机制。
-6. App Store Connect 隐私标签。
-
-原则：
-
-1. 默认本地处理。
-2. 不识别真实身份。
-3. 不输出姓名。
-4. 不把宝宝照片用于训练。
-5. 如果未来上传图片，必须在上传前明确提示。
-
-### 3.4 iOS 权限文案
-
-需要在原生配置中提供照片权限说明。
-
-建议文案：
-
-```text
-需要访问照片，以便选择宝宝照片并生成本地整理结果。
+```bash
+npm run ios:pods
+npm run ios:archive
 ```
 
-如果后续支持保存图片到相册，还需要保存权限说明。
+已有 App Store Connect 信息：
 
-### 3.5 App Store 物料
+1. ASC App ID：`6765923442`
+2. EAS project：`@jackshuhui/baby-growth-albums`
+3. 上一个有效 build：`1.0.0 (12)`
+4. 当前本地准备提交的新 build：`1.0.0 (13)`
 
-需要准备：
+## 今天提交前必须人工确认
 
-1. App 名称。
-2. Subtitle。
-3. 关键词。
-4. App 描述。
-5. 隐私政策 URL。
-6. 支持 URL。
-7. App 图标。
-8. iPhone 截图。
-9. iPad 截图，如果支持 iPad。
-10. 版本号和构建号。
+这些不是代码能完全替代的网页操作：
 
-### 3.6 构建和发布
+1. App Store Connect 的 App Privacy 问卷必须与首版能力一致：不跟踪、不自动上传照片、不收集账号信息。
+2. App Review build 选择最新处理完成的 `1.0.0 (13)`。
+3. 截图必须只展示 App 内真实可用的功能，不展示云同步、微信邀请或线上家庭共享。
+4. 审核备注继续强调：父母使用、本机处理、不会自动扫描相册、不会自动上传宝宝照片。
+5. TestFlight 至少在真机跑通：首次启动、创建宝宝、授权照片、导入照片、编辑日期/场景、清除本地数据。
 
-建议使用 EAS Build：
+## 暂不进入首版范围
 
-```text
-Expo project
-  -> development build
-  -> internal testing
-  -> TestFlight
-  -> App Store review
-```
-
-## 4. 技术路线
-
-### v0.1 当前 Demo
-
-状态：已完成基础能力。
-
-1. Expo Go 跑通。
-2. JSON 渲染跑通。
-3. 免费 provider 模拟跑通。
-4. 本地识别服务跑通。
-
-### v0.2 代码结构整理
-
-目标：
-
-1. 拆分 `App.js`。
-2. 增加 `src/services`。
-3. 增加 `src/components`。
-4. 保留 mock/free/openai 多 provider。
-
-今日已完成第一步：
-
-```text
-src/services/recognitionService.js
-```
-
-### v0.3 相册页和编辑能力
-
-目标：
-
-1. 增加相册列表页。
-2. 增加照片详情页。
-3. 用户可以修改标题、标签、相册。
-4. 用户可以撤销错误识别。
-
-当前进展：
-
-```text
-已增加成长相册页
-已支持从整理结果进入相册页
-已支持查看单个相册的照片、标签、置信度和推荐原因
-已支持编辑相册名称、照片标题和标签
-已支持撤销单个相册的修改并恢复初始识别结果
-```
-
-### v0.4 真实照片选择
-
-目标：
-
-1. 接入图片选择器。
-2. 读取用户选择的照片。
-3. 生成本地预览。
-4. 将本地照片送入识别 provider。
-
-当前进展：
-
-```text
-已接入 expo-image-picker
-已接入 expo-media-library
-已支持从手机相册选择多张图片
-已支持 EXIF 失败时使用系统相册 creationTime 作为拍摄日期 fallback
-已支持手动补充拍摄日期后重新计算成长节点
-已支持手动校正图像场景，适配微信、压缩图、WebP 等元数据或识别信息缺失的照片
-已支持本地保存宝宝出生日期、整理结果和用户校正内容
-已支持把本地照片加入待整理列表
-已补充 iOS 照片权限文案
-已新增端侧识别适配层 src/services/localLabelService.js
-已新增出生日期 + 拍摄日期 + 图像内容的成长节点相册生成逻辑
-当前 Expo Go 使用 fallback 标签，不上传用户照片
-下一步接入端侧真实标签识别
-```
-
-对外自动演示：
-
-```text
-默认关闭，方便真实选择照片测试
-如需宣传 Demo 自动播放，可设置 EXPO_PUBLIC_AUTO_DEMO=1
-```
-
-### v0.5 iOS development build
-
-目标：
-
-1. 从 Expo Go 迁移到 development build。
-2. 接入需要原生能力的识别或相册模块。
-3. 真机测试权限弹窗。
-
-### v0.6 TestFlight
-
-目标：
-
-1. 创建 Apple Developer 账号。
-2. 配置 bundle identifier。
-3. 用 EAS Build 生成 iOS build。
-4. 上传到 App Store Connect。
-5. 邀请 TestFlight 内测。
-
-### v1.0 App Store
-
-目标：
-
-1. 完成隐私政策。
-2. 完成 App Store 截图和描述。
-3. 完成审核信息。
-4. 提交 App Review。
-
-## 5. 近期优先级
-
-接下来最应该做：
-
-1. 真机验证 EXIF 和 `expo-media-library` creationTime 的读取稳定性。
-2. 记录不同来源：EXIF、系统相册、未读取到日期。
-3. 准备 iOS development build。
-4. 接入 Apple Vision 端侧场景标签。
-5. 准备隐私政策草稿。
-
-暂不做：
-
-1. 付费功能。
+1. 微信登录、手机号验证码登录。
 2. 云同步。
-3. 家庭成员协作。
-4. AI 视频生成。
-5. 大规模账号系统。
+3. 真实家庭邀请链接或二维码。
+4. 服务端权限校验。
+5. AI 视频生成。
+6. 付费订阅。
 
-## 6. 参考官方资料
-
-App Store Review Guidelines：
-
-```text
-https://developer.apple.com/app-store/review/guidelines/
-```
-
-App privacy details：
-
-```text
-https://developer.apple.com/app-store/app-privacy-details/
-```
-
-App Store Connect Help：
-
-```text
-https://developer.apple.com/help/app-store-connect/
-```
+以上功能后续做时，需要同步更新 App Privacy、审核备注、权限文案和商店截图。

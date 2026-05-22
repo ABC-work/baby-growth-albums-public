@@ -27,6 +27,7 @@ const STORAGE_KEYS = {
 };
 
 const APP_VERSION = '1.0.0';
+const APP_NAME = '稚光';
 const GENDERS = ['女宝', '男宝', '暂不选择'];
 const TABS = [
   { key: 'home', label: '首页' },
@@ -132,7 +133,7 @@ function createDefaultFamily() {
     inviteCode: 'BM-5208',
     members: [
       { id: 'member-admin', name: '妈妈', role: '管理员', note: '全部权限', currentUser: true },
-      { id: 'member-dad', name: '爸爸', role: '普通成员', note: '可查看、上传、互动' },
+      { id: 'member-dad', name: '爸爸', role: '普通成员', note: '可查看、整理、互动' },
       { id: 'member-grandma', name: '外婆', role: '只读长辈', note: '可查看、点赞、评论' },
     ],
   };
@@ -208,7 +209,7 @@ export default function App() {
         setRecords(saved.records ? JSON.parse(saved.records) : []);
         setFamily(saved.family ? JSON.parse(saved.family) : createDefaultFamily());
       } catch (error) {
-        setMessage('本地数据读取失败，可以继续使用演示模式。');
+        setMessage('本地数据读取失败，可以继续使用并重新保存。');
       } finally {
         if (mounted) setReady(true);
       }
@@ -255,7 +256,7 @@ export default function App() {
         <StatusBar style="dark" />
         <View style={styles.centerState}>
           <ActivityIndicator color="#ff8a9a" />
-          <Text style={styles.mutedText}>正在打开萌时光</Text>
+          <Text style={styles.mutedText}>正在打开{APP_NAME}</Text>
         </View>
       </SafeAreaView>
     );
@@ -300,9 +301,9 @@ export default function App() {
               <View style={styles.heroMedia}>
                 <Text style={styles.heroMark}>BabyMoment</Text>
               </View>
-              <Text style={styles.kicker}>家庭成长相册</Text>
-              <Text style={styles.heroTitle}>把宝宝的每一天，安全留给家人</Text>
-              <Text style={styles.heroSubtitle}>照片、视频、日记和成长记录进入家庭时光轴，家人受邀后才能查看。</Text>
+              <Text style={styles.kicker}>宝宝成长相册</Text>
+              <Text style={styles.heroTitle}>把宝宝的每一天，整理成成长节点</Text>
+              <Text style={styles.heroSubtitle}>选择照片、补充拍摄日期，系统会在本机生成时光轴、成长相册和育儿记录。</Text>
               <View style={styles.dots}><Text style={styles.dotActive}>●</Text><Text style={styles.dot}>●</Text><Text style={styles.dot}>●</Text></View>
               <Pressable style={styles.primaryButton} onPress={() => setAuthStep('login')}>
                 <Text style={styles.primaryButtonText}>立即开启</Text>
@@ -310,19 +311,16 @@ export default function App() {
             </>
           ) : (
             <>
-              <Text style={styles.brand}>萌时光 BabyMoment</Text>
-              <Text style={styles.heroTitle}>记录宝宝成长，全家一起珍藏</Text>
+              <Text style={styles.brand}>{APP_NAME} BabyMoment</Text>
+              <Text style={styles.heroTitle}>本机记录宝宝成长</Text>
               <Pressable style={styles.agreeRow} onPress={() => setAgree((value) => !value)}>
                 <Text style={[styles.checkDot, agree && styles.checkDotActive]}>{agree ? '✓' : ''}</Text>
                 <Text style={styles.mutedText}>我已阅读并同意《用户协议》和《隐私政策》</Text>
               </Pressable>
-              <Pressable style={[styles.primaryButton, loginLoading && styles.disabled]} onPress={demoLogin} disabled={loginLoading}>
-                {loginLoading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>微信一键登录</Text>}
+              <Pressable style={[styles.primaryButton, loginLoading && styles.disabled]} onPress={startLocalSession} disabled={loginLoading}>
+                {loginLoading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>开始使用</Text>}
               </Pressable>
-              <Pressable style={styles.secondaryButton} onPress={demoLogin}>
-                <Text style={styles.secondaryButtonText}>手机号验证码登录</Text>
-              </Pressable>
-              <Text style={styles.helperText}>当前版本为本地演示登录，接入微信 SDK 和验证码服务后替换。</Text>
+              <Text style={styles.helperText}>首版不需要账号。宝宝档案、导入记录和相册整理结果仅保存在本机。</Text>
             </>
           )}
         </ScrollView>
@@ -330,7 +328,7 @@ export default function App() {
     );
   }
 
-  async function demoLogin() {
+  async function startLocalSession() {
     if (!agree) {
       Alert.alert('请先同意协议', '请先阅读并同意用户协议和隐私政策。');
       return;
@@ -435,7 +433,7 @@ export default function App() {
     setActiveBabyId(nextBaby.id);
     setShowBabyEditor(false);
     setEditingBaby(null);
-    setMessage(firstBaby ? '宝宝档案已创建，可以邀请家人或先上传照片。' : '宝宝档案已保存。');
+    setMessage(firstBaby ? '宝宝档案已创建，可以先导入照片。' : '宝宝档案已保存。');
   }
 
   function renderHome() {
@@ -457,7 +455,7 @@ export default function App() {
             </View>
           ))
         ) : (
-          renderEmpty('还没有宝宝动态', '上传第一张照片，或写一篇宝宝日记。', '上传照片', () => pickMedia())
+          renderEmpty('还没有宝宝动态', '导入第一张照片，或写一篇宝宝日记。', '导入照片', () => pickMedia())
         )}
       </>
     );
@@ -484,7 +482,7 @@ export default function App() {
     return (
       <View style={styles.uploadState}>
         <View style={styles.rowBetween}>
-          <Text style={styles.cardTitle}>{uploadState.status === 'done' ? '上传完成' : `后台上传 ${uploadState.done}/${uploadState.total}`}</Text>
+          <Text style={styles.cardTitle}>{uploadState.status === 'done' ? '整理完成' : `本机整理 ${uploadState.done}/${uploadState.total}`}</Text>
           <Text style={styles.mutedText}>{progress}</Text>
         </View>
         <View style={styles.progressTrack}>
@@ -554,7 +552,7 @@ export default function App() {
       <>
         <View style={styles.pageHeader}>
           <Text style={styles.pageTitle}>相册</Text>
-          <Pressable style={styles.smallPrimary} onPress={pickMedia}><Text style={styles.smallPrimaryText}>上传</Text></Pressable>
+          <Pressable style={styles.smallPrimary} onPress={pickMedia}><Text style={styles.smallPrimaryText}>导入</Text></Pressable>
         </View>
         <TextInput style={styles.searchInput} value="搜索照片、人物、场景" editable={false} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
@@ -574,11 +572,11 @@ export default function App() {
             ))}
           </View>
         ) : (
-          renderEmpty('还没有相册素材', '上传照片或视频后，会自动进入家庭时光轴和相册。', '上传照片', pickMedia)
+          renderEmpty('还没有相册素材', '导入照片或视频后，会自动进入本机时光轴和相册。', '导入照片', pickMedia)
         )}
         <View style={styles.infoCard}>
-          <Text style={styles.cardTitle}>私密家庭空间</Text>
-          <Text style={styles.mutedText}>当前为本地演示数据。接入服务端后，相册权限和云端同步按家庭角色控制。</Text>
+          <Text style={styles.cardTitle}>本机私密相册</Text>
+          <Text style={styles.mutedText}>照片、宝宝档案和整理结果保存在本机。删除 App 或清除本地数据后，这些整理记录会被移除。</Text>
         </View>
       </>
     );
@@ -644,13 +642,13 @@ export default function App() {
       <>
         <View style={styles.pageHeader}>
           <Text style={styles.pageTitle}>家庭空间</Text>
-          <Pressable style={styles.smallPrimary} onPress={inviteFamily}><Text style={styles.smallPrimaryText}>邀请</Text></Pressable>
+          <Pressable style={styles.smallPrimary} onPress={inviteFamily}><Text style={styles.smallPrimaryText}>添加</Text></Pressable>
         </View>
         <View style={styles.inviteCard}>
           <View style={styles.qrBox}><Text style={styles.qrText}>QR</Text></View>
           <View style={styles.flex}>
-            <Text style={styles.cardTitle}>微信一键邀请</Text>
-            <Text style={styles.mutedText}>邀请码 {family.inviteCode}。当前为演示链接，接入后端后生成真实二维码和微信链接。</Text>
+            <Text style={styles.cardTitle}>本机家庭成员</Text>
+            <Text style={styles.mutedText}>家庭成员用于标记查看和整理角色。首版不创建线上邀请链接，也不会上传宝宝照片。</Text>
           </View>
         </View>
         <View style={styles.section}>
@@ -668,25 +666,25 @@ export default function App() {
         </View>
         <View style={styles.noticeCard}>
           <Text style={styles.noticeTitle}>权限规则</Text>
-          <Text style={styles.noticeText}>管理员拥有上传、删除、邀请和改权限能力；只读长辈仅可查看、点赞、评论。服务端接入后必须再次校验。</Text>
+          <Text style={styles.noticeText}>管理员可整理照片、删除记录和维护成员；只读长辈用于标记查看角色。所有设置只保存在本机。</Text>
         </View>
       </>
     );
   }
 
   function inviteFamily() {
-    Alert.alert('邀请家人', `已生成演示邀请码：${family.inviteCode}\n真实版本接入微信分享和二维码服务。`, [
+    Alert.alert('添加家庭成员', '添加后仅在本机用于角色标记，不会发送邀请或同步到云端。', [
       { text: '取消', style: 'cancel' },
-      { text: '添加演示成员', onPress: addDemoMember },
+      { text: '添加成员', onPress: addLocalMember },
     ]);
   }
 
-  function addDemoMember() {
+  function addLocalMember() {
     setFamily((current) => ({
       ...current,
       members: [...current.members, { id: makeId('member'), name: `家人${current.members.length}`, role: '只读长辈', note: '可查看、点赞、评论' }],
     }));
-    setMessage('演示成员已加入家庭空间。');
+    setMessage('家庭成员已添加到本机空间。');
   }
 
   function editMember(member) {
@@ -696,7 +694,7 @@ export default function App() {
     }
     Alert.alert(member.name, '调整成员权限', [
       { text: '取消', style: 'cancel' },
-      { text: '设为普通成员', onPress: () => updateMember(member.id, '普通成员', '可查看、上传、互动') },
+      { text: '设为普通成员', onPress: () => updateMember(member.id, '普通成员', '可查看、整理、互动') },
       { text: '设为只读长辈', onPress: () => updateMember(member.id, '只读长辈', '可查看、点赞、评论') },
       { text: '移除成员', style: 'destructive', onPress: () => removeMember(member.id) },
     ]);
@@ -709,7 +707,7 @@ export default function App() {
 
   function removeMember(memberId) {
     setFamily((current) => ({ ...current, members: current.members.filter((member) => member.id !== memberId) }));
-    setMessage('成员已移除，演示状态下立即不可见。');
+    setMessage('成员已从本机家庭空间移除。');
   }
 
   function renderMine() {
@@ -722,7 +720,7 @@ export default function App() {
           {activeBaby.avatarUri ? <Image source={{ uri: activeBaby.avatarUri }} style={styles.avatar} /> : <View style={[styles.avatar, styles.avatarFallback]}><Text style={styles.avatarInitial}>{activeBaby.name.slice(0, 1)}</Text></View>}
           <View style={styles.flex}>
             <Text style={styles.cardTitle}>妈妈 · {family.name}</Text>
-            <Text style={styles.mutedText}>已保存 {babyMoments.length} 个瞬间，{family.members.length} 位家庭成员</Text>
+            <Text style={styles.mutedText}>已保存 {babyMoments.length} 个瞬间，{family.members.length} 位本机家庭成员</Text>
           </View>
         </View>
         <View style={styles.section}>
@@ -734,7 +732,7 @@ export default function App() {
           {renderSetting('隐私设置', '宝宝照片权限保护', () => setSettingsPanel('privacy'))}
           {renderSetting('存储管理', `${Math.max(0, babyMoments.length * 8)}MB 本地缓存`, () => setSettingsPanel('storage'))}
           {renderSetting('清除本地数据', '重置 App', confirmClearData, true)}
-          <Text style={styles.infoLine}>关于：萌时光 v{APP_VERSION}</Text>
+          <Text style={styles.infoLine}>关于：{APP_NAME} v{APP_VERSION}</Text>
         </View>
       </>
     );
@@ -801,7 +799,7 @@ export default function App() {
       <View style={styles.section}>
         {renderSetting('消息通知', '分类提醒开关', () => setSettingsPanel('notifications'))}
         {renderSetting('隐私设置', '照片权限与家庭可见范围', () => setSettingsPanel('privacy'))}
-        {renderSetting('存储管理', '缓存、失败上传、旧数据', () => setSettingsPanel('storage'))}
+        {renderSetting('存储管理', '缓存、未完成整理、旧数据', () => setSettingsPanel('storage'))}
         {renderSetting('宝宝档案', `${activeBaby.name}，${currentAge}`, () => {
           setEditingBaby(activeBaby);
           setShowBabyEditor(true);
@@ -814,7 +812,7 @@ export default function App() {
   function renderNotificationSettings() {
     return (
       <View style={styles.section}>
-        {renderToggleRow('宝宝新动态', '家人上传照片、视频或日记时提醒', notificationSettings.moments, () => toggleNotification('moments'))}
+        {renderToggleRow('宝宝新动态', '导入照片、视频或日记时提醒', notificationSettings.moments, () => toggleNotification('moments'))}
         {renderToggleRow('评论和点赞', '有人互动时提醒', notificationSettings.comments, () => toggleNotification('comments'))}
         {renderToggleRow('疫苗提醒', '接种日期临近时提醒', notificationSettings.vaccine, () => toggleNotification('vaccine'))}
         {renderToggleRow('喂养提醒', '到点喂奶或辅食时提醒', notificationSettings.feeding, () => toggleNotification('feeding'))}
@@ -827,11 +825,11 @@ export default function App() {
       <View style={styles.section}>
         {renderToggleRow('仅家庭成员可见', '宝宝内容默认不公开', privacySettings.familyOnly, () => togglePrivacy('familyOnly'))}
         {renderToggleRow('宝宝照片权限保护', '访问照片前先说明用途，拒绝后不强制继续', privacySettings.photoPermission, () => togglePrivacy('photoPermission'))}
-        {renderToggleRow('隐藏拍摄位置', '分享给家人时不展示位置', privacySettings.hideLocation, () => togglePrivacy('hideLocation'))}
+        {renderToggleRow('隐藏拍摄位置', '详情中不展示位置字段', privacySettings.hideLocation, () => togglePrivacy('hideLocation'))}
         {renderToggleRow('截图保护提醒', '检测到敏感内容时提示谨慎截图', privacySettings.blockScreenshots, () => togglePrivacy('blockScreenshots'))}
         <View style={styles.infoCard}>
-          <Text style={styles.cardTitle}>照片默认只用于家庭记录</Text>
-          <Text style={styles.mutedText}>当前版本先做本地保护说明；接入云端后，上传、分享和成员访问都需要服务端权限校验。</Text>
+          <Text style={styles.cardTitle}>照片默认只用于本机整理</Text>
+          <Text style={styles.mutedText}>首版不会自动扫描相册，也不会自动上传宝宝照片。导入的素材仅用于生成本机时光轴和成长节点。</Text>
         </View>
       </View>
     );
@@ -846,7 +844,7 @@ export default function App() {
       <View style={styles.section}>
         <Text style={styles.mutedText}>选择要清理的内容，系统相册里的原照片不会被删除。</Text>
         {renderCheckRow('图片缓存', `${Math.max(0, babyMoments.length * 8)}MB 可清理`, cleanupOptions.cache, () => toggleCleanup('cache'))}
-        {renderCheckRow('失败上传任务', uploadState && uploadState.status !== 'done' ? '1 个任务' : '暂无', cleanupOptions.failedUploads, () => toggleCleanup('failedUploads'))}
+        {renderCheckRow('未完成整理任务', uploadState && uploadState.status !== 'done' ? '1 个任务' : '暂无', cleanupOptions.failedUploads, () => toggleCleanup('failedUploads'))}
         {renderCheckRow('90 天前旧动态', `${oldCount} 条可选删除`, cleanupOptions.oldMoments, () => toggleCleanup('oldMoments'))}
         <Pressable style={styles.primaryButton} onPress={() => applyStorageCleanup(oldCount)}>
           <Text style={styles.primaryButtonText}>批量清理</Text>
@@ -1002,7 +1000,7 @@ export default function App() {
     setMoments((current) => sortByTime([...nextMoments, ...current]));
     setUploadState({ total: nextMoments.length || result.assets.length, done: 0, status: 'uploading' });
     setActiveTab('home');
-    setMessage(nextMoments.length ? `已导入 ${nextMoments.length} 个瞬间，正在后台同步。` : '这些素材已经导入过了。');
+    setMessage(nextMoments.length ? `已导入 ${nextMoments.length} 个瞬间，正在本机整理。` : '这些素材已经导入过了。');
   }
 
   function createDiary() {
@@ -1032,7 +1030,7 @@ export default function App() {
   }
 
   function confirmDeleteMoment(momentId) {
-    Alert.alert('删除这条动态？', '只会从萌时光移除，不会删除系统相册里的原照片。', [
+    Alert.alert('删除这条动态？', `只会从${APP_NAME}移除，不会删除系统相册里的原照片。`, [
       { text: '取消', style: 'cancel' },
       { text: '删除', style: 'destructive', onPress: () => {
         setMoments((current) => current.filter((moment) => moment.id !== momentId));
@@ -1072,9 +1070,9 @@ export default function App() {
         <Pressable style={styles.sheetBackdrop} onPress={() => setShowPublishSheet(false)}>
           <Pressable style={styles.sheet} onPress={(event) => event.stopPropagation()}>
             <View style={styles.grabber} />
-            <Text style={styles.sectionTitle}>发布到时光轴</Text>
+            <Text style={styles.sectionTitle}>添加到时光轴</Text>
             <Pressable style={styles.sheetAction} onPress={pickMedia}><Text style={styles.sheetIcon}>册</Text><Text style={styles.cardTitle}>从相册选择</Text></Pressable>
-            <Pressable style={styles.sheetAction} onPress={pickMedia}><Text style={styles.sheetIcon}>拍</Text><Text style={styles.cardTitle}>拍照上传</Text></Pressable>
+            <Pressable style={styles.sheetAction} onPress={pickMedia}><Text style={styles.sheetIcon}>片</Text><Text style={styles.cardTitle}>导入照片或视频</Text></Pressable>
             <View style={styles.diaryBox}>
               <TextInput
                 style={styles.diaryInput}
@@ -1084,7 +1082,7 @@ export default function App() {
                 placeholder="写一段宝宝日记..."
                 placeholderTextColor="#a0a3aa"
               />
-              <Pressable style={styles.primaryButton} onPress={createDiary}><Text style={styles.primaryButtonText}>发布日记</Text></Pressable>
+              <Pressable style={styles.primaryButton} onPress={createDiary}><Text style={styles.primaryButtonText}>保存日记</Text></Pressable>
             </View>
             <Pressable style={styles.sheetAction} onPress={() => {
               setShowPublishSheet(false);
