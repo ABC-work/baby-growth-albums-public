@@ -5,7 +5,8 @@
     "description": "面向家庭的私密宝宝成长相册与育儿记录 App。",
     "version": "1.0.0",
     "platforms": [
-      "ios"
+      "ios",
+      "web"
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",

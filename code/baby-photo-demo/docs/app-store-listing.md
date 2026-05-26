@@ -43,7 +43,7 @@ Subtitle：
 
 本 App 面向父母或监护人使用，不面向儿童直接使用，也不是儿童内容或儿童社交应用。
 
-照片权限仅用于用户主动选择照片、读取拍摄日期，并在本机生成成长节点相册。应用不会自动扫描相册，也不会在未经用户操作的情况下上传照片。首版不提供微信登录、手机号登录、云同步或线上家庭邀请。
+App 不提供第三方登录或账号登录。照片权限仅用于用户主动选择照片、读取拍摄日期，并在本机生成成长节点相册。应用不会自动扫描相册，也不会在未经用户操作的情况下上传照片。首版不提供微信登录、手机号登录、云同步或线上家庭邀请。
 
 ## 待补充
 
@@ -86,13 +86,13 @@ https://abc-work.github.io/baby-growth-albums-site/support.html
 iOS App Version 1.0 已关联 build：
 
 ```text
-09d38df3-1d25-411f-80c6-25ec462150fb
+969d2315-3dc9-48c4-b980-858b63c7f0e8
 ```
 
 App Store Connect 已写入：
 
 ```text
-subtitle、隐私政策 URL、描述、关键词、支持 URL、审核备注、免费定价、iPhone Accessibility Declaration、build 1.0.0 (13)
+subtitle、隐私政策 URL、描述、关键词、支持 URL、审核备注草稿、免费定价、iPhone Accessibility Declaration
 ```
 
 当前阻塞：

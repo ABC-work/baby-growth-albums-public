@@ -29,9 +29,9 @@
 25. App Store Connect App 已创建：ASC App ID `6765923442`。
 26. App Store Connect API Key 已配置到 EAS submit profile。
 27. IPA 已通过 EAS Submit 上传到 App Store Connect，submission `e593e277-acac-4a2b-be68-be814820104b`。
-28. App Store Connect 已确认最新 build 处理完成：build ID `09d38df3-1d25-411f-80c6-25ec462150fb`，version/build `1.0.0 (13)`，processing state `VALID`，uploaded date `2026-05-18T10:40:56-07:00`。
+28. App Store Connect 已确认 build 处理完成：build ID `969d2315-3dc9-48c4-b980-858b63c7f0e8`，version/build `1.0.0 (12)`，processing state `VALID`，uploaded date `2026-05-15T12:44:53-07:00`。
 29. iOS App Version `1.0` 当前状态：`PREPARE_FOR_SUBMISSION`，release type `AFTER_APPROVAL`。
-30. iOS App Version `1.0` 已关联最新 build `09d38df3-1d25-411f-80c6-25ec462150fb`。
+30. iOS App Version `1.0` 已关联 build `969d2315-3dc9-48c4-b980-858b63c7f0e8`。
 31. 已创建独立公开 GitHub Pages 仓库，仅发布隐私政策和支持页：`https://github.com/ABC-work/baby-growth-albums-site`。
 32. 隐私政策 URL：`https://abc-work.github.io/baby-growth-albums-site/privacy.html`。
 33. 支持 URL：`https://abc-work.github.io/baby-growth-albums-site/support.html`。
@@ -42,7 +42,7 @@
 38. App Store Connect 已设置免费价格。
 39. App Store Connect 已创建 iPhone Accessibility Declaration 草稿：`6ec0f94f-140c-4dcd-9c89-2f367d367996`。
 40. 原生 iOS 工程已固定在仓库：`ios/app.xcodeproj`、`ios/Podfile`、`ios/app/Info.plist`。
-41. 首版已收敛为本机私密宝宝相册：App 内已移除假微信登录、验证码登录、云同步和线上邀请承诺。
+41. 首版已收敛为本机私密宝宝相册：App 内不提供第三方登录或账号登录，已移除假微信登录、验证码登录、云同步和线上邀请承诺。
 42. `Info.plist` 已移除首版未使用的相机、麦克风和照片写入权限说明，仅保留照片读取权限。
 43. 已加入 `ios/app/PrivacyInfo.xcprivacy`，并添加到 iOS target resources。
 44. App 名称已统一为 `稚光`，版本 `1.0.0`，本地新 build `13`。
@@ -51,7 +51,7 @@
 
 1. 在 App Store Connect 网页完成无法通过公开 API 写入的 App Privacy 问卷。
 2. 通过 TestFlight 真机测试最新 build。
-3. App Privacy 问卷和 Resolution Center 处理完成后，重新提交 App Review。
+3. 选择最新处理完成的 `1.0.0 (13)` build 并重新提交 App Review。
 
 ## 当前提交阻塞
 
@@ -63,7 +63,7 @@
 
 已排除或补齐：新 build 关联、截图、定价、分类、年龄分级、审核联系人、审核备注、隐私政策 URL、支持 URL、Accessibility Declaration。
 
-当前 ASC 已确认 `1.0` 版本关联 build `1.0.0 (13)`。剩余最可能阻塞项是 App Store Connect 网页里的 App Privacy 问卷或 Resolution Center 中的上一轮拒审问题。Safari 已打开：
+剩余最可能阻塞项是 App Store Connect 网页里的 App Privacy 问卷或 Resolution Center 中的上一轮拒审问题。Safari 已打开：
 
 ```text
 https://appstoreconnect.apple.com/apps/6765923442/appstore/privacy

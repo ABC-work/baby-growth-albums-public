@@ -141,8 +141,9 @@ function createDefaultFamily() {
 
 export default function App() {
   const defaultBirthDate = formatDate(new Date(new Date().setFullYear(new Date().getFullYear() - 1)));
+  const defaultLocalSession = { id: 'user-local', name: '妈妈', role: '管理员', authProvider: 'local' };
   const [ready, setReady] = useState(false);
-  const [session, setSession] = useState(null);
+  const [session, setSession] = useState(defaultLocalSession);
   const [authStep, setAuthStep] = useState('guide');
   const [agree, setAgree] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
@@ -202,7 +203,8 @@ export default function App() {
         const saved = Object.fromEntries(Object.keys(STORAGE_KEYS).map((key, index) => [key, values[index]?.[1]]));
         if (!mounted) return;
         const savedBabies = saved.babies ? JSON.parse(saved.babies) : [];
-        setSession(saved.session ? JSON.parse(saved.session) : null);
+        const savedSession = saved.session ? JSON.parse(saved.session) : null;
+        setSession(savedSession && typeof savedSession === 'object' ? savedSession : defaultLocalSession);
         setBabies(Array.isArray(savedBabies) ? savedBabies : []);
         setActiveBabyId(saved.activeBabyId || savedBabies?.[0]?.id || '');
         setMoments(saved.moments ? JSON.parse(saved.moments) : []);
