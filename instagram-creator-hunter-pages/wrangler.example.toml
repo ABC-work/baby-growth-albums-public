@@ -1,0 +1,7 @@
+name = "jack-instagram-creator-hunter"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "CREATORS_DB"
+database_name = "jack-instagram-creator-hunter-db"
+database_id = "<created-by-wrangler-d1-create>"

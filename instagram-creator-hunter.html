@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instagram 网红猎手 MVP</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #fbfcfd;
+      --text: #14171f;
+      --muted: #687083;
+      --line: #e3e7ed;
+      --primary: #111827;
+      --accent: #c13584;
+      --accent-2: #f56040;
+      --green: #047857;
+      --blue: #2563eb;
+      --shadow: 0 18px 45px rgba(20, 23, 31, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select { font: inherit; }
+
+    .shell {
+      width: min(1240px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 22px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .api-chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: #374151;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 130px 140px 1.2fr 120px 140px 150px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    label {
+      color: #4b5563;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    input, select {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(193, 53, 132, 0.13);
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-2);
+    }
+
+    .check input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .btn {
+      height: 40px;
+      border: 0;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 750;
+      cursor: pointer;
+      padding: 0 16px;
+    }
+
+    .btn.secondary {
+      background: var(--primary);
+    }
+
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 46px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .statusbar code {
+      color: #1f2937;
+      background: #eef1f5;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .metric b {
+      display: block;
+      font-size: 23px;
+      margin-bottom: 4px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .side, .results {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(20, 23, 31, 0.05);
+    }
+
+    .side {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .side h2, .results h2 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag {
+      border: 1px solid #f2c8de;
+      border-radius: 999px;
+      background: #fff5f9;
+      color: #9d174d;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    .pipeline {
+      display: grid;
+      gap: 8px;
+      color: #4b5563;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .num {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .results {
+      overflow: hidden;
+    }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      min-height: 270px;
+    }
+
+    .profile {
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      gap: 11px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: #f1f5f9;
+    }
+
+    .name {
+      min-width: 0;
+    }
+
+    .name b, .name span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .name span {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .score {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #f0fdf4;
+      color: var(--green);
+      font-weight: 850;
+      border: 1px solid #bbf7d0;
+    }
+
+    .bio {
+      margin: 0;
+      color: #4b5563;
+      font-size: 13px;
+      line-height: 1.48;
+      min-height: 58px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 25px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 12px;
+    }
+
+    .pill.email {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .pill.no-email {
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .numbers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .number {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px;
+    }
+
+    .number span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .number b {
+      font-size: 14px;
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .source {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    a {
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 750;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    a:hover { text-decoration: underline; }
+
+    .empty {
+      display: none;
+      padding: 46px 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 1060px) {
+      .filters { grid-template-columns: repeat(3, 1fr); }
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .topbar, .statusbar { flex-direction: column; align-items: flex-start; }
+      .filters, .range-row, .metrics, .cards { grid-template-columns: 1fr; }
+      .api-chip { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="topbar">
+      <div>
+        <h1>Instagram 网红猎手 MVP</h1>
+        <p class="subtitle">仅 Instagram 平台。页面优先请求真实后端接口，未部署后端时回退到演示数据，支持音乐领域、关键词同义词、粉丝量、国家地区、联系方式可见、互动率、分页、排名区间和排序。</p>
+      </div>
+      <div class="api-chip">GET /api/creators/search</div>
+    </section>
+
+    <section class="search-panel">
+      <div class="filters">
+        <div class="field">
+          <label for="platform">平台</label>
+          <select id="platform" disabled>
+            <option value="instagram">Instagram</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="category">领域</label>
+          <select id="category">
+            <option value="music">音乐</option>
+            <option value="all">全部</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="keyword">关键词</label>
+          <input id="keyword" value="钢琴" placeholder="钢琴 / 小提琴 / piano / violin">
+        </div>
+        <div class="field">
+          <label for="country">国家地区</label>
+          <select id="country">
+            <option value="all">全部</option>
+            <option value="US">美国</option>
+            <option value="GB">英国</option>
+            <option value="DE">德国</option>
+            <option value="FR">法国</option>
+            <option value="JP">日本</option>
+            <option value="KR">韩国</option>
+            <option value="CN">中国</option>
+            <option value="BR">巴西</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sort">排序</label>
+          <select id="sort">
+            <option value="score_desc">综合评分优先</option>
+            <option value="followers_desc">粉丝最多</option>
+            <option value="engagement_desc">互动率最高</option>
+            <option value="followers_asc">粉丝从低到高</option>
+          </select>
+        </div>
+        <button class="btn" id="searchBtn">搜索</button>
+      </div>
+
+      <div class="range-row">
+        <div class="field">
+          <label>粉丝量范围</label>
+          <div class="range-row" style="margin:0">
+            <input id="minFollowers" type="number" value="10000" min="0" step="1000" aria-label="最低粉丝数">
+            <input id="maxFollowers" type="number" value="5000000" min="0" step="1000" aria-label="最高粉丝数">
+          </div>
+        </div>
+        <div class="field">
+          <label>互动率范围</label>
+          <div class="range-row" style="margin:0">
+            <input id="minEngagementRate" type="number" value="0.02" min="0" max="1" step="0.001" aria-label="最低互动率">
+            <input id="maxEngagementRate" type="number" value="0.12" min="0" max="1" step="0.001" aria-label="最高互动率">
+          </div>
+        </div>
+      </div>
+
+      <div class="range-row">
+        <div class="field">
+          <label>分页</label>
+          <div class="range-row" style="margin:0">
+            <input id="page" type="number" value="1" min="1" step="1" aria-label="页码">
+            <input id="pageSize" type="number" value="20" min="1" max="100" step="1" aria-label="每页数量">
+          </div>
+        </div>
+        <div class="field">
+          <label>排名区间，可选</label>
+          <div class="range-row" style="margin:0">
+            <input id="rankStart" type="number" min="1" step="1" placeholder="rankStart" aria-label="起始排名">
+            <input id="rankEnd" type="number" min="1" step="1" placeholder="rankEnd" aria-label="结束排名">
+          </div>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <label class="check"><input id="emailVisible" type="checkbox"> 只看邮箱/联系方式可见</label>
+        <button class="btn secondary" id="resetBtn" type="button">重置条件</button>
+      </div>
+    </section>
+
+    <section class="statusbar">
+      <span id="statusText">准备搜索 Instagram 创作者库</span>
+      <code id="apiPreview">/api/creators/search?platform=instagram</code>
+    </section>
+
+    <section class="metrics">
+      <div class="metric"><b id="total">0</b><span>搜索结果</span></div>
+      <div class="metric"><b id="avgScore">0</b><span>平均可信度</span></div>
+      <div class="metric"><b id="avgEngagement">0%</b><span>平均互动率</span></div>
+      <div class="metric"><b id="emailCount">0</b><span>联系方式可见</span></div>
+    </section>
+
+    <section class="layout">
+      <aside class="side">
+        <h2>关键词扩展</h2>
+        <div class="tag-list" id="expandedTags"></div>
+        <h2>搜索流程</h2>
+        <div class="pipeline">
+          <div class="step"><span class="num">1</span><span>前端收集搜索条件并请求 /api/creators/search。</span></div>
+          <div class="step"><span class="num">2</span><span>后端逻辑先查本地 creators 数据库。</span></div>
+          <div class="step"><span class="num">3</span><span>结果不足时调用合规第三方 API 或授权导入源补充。</span></div>
+          <div class="step"><span class="num">4</span><span>标准化字段、记录来源、入库缓存，再评分返回。</span></div>
+        </div>
+      </aside>
+
+      <section class="results">
+        <div class="result-head">
+          <h2>创作者结果</h2>
+          <button class="btn secondary" id="exportBtn" type="button">导出 JSON</button>
+        </div>
+        <div class="cards" id="cards"></div>
+        <div class="empty" id="empty">本地库没有命中。真实后端可在这里调用第三方 API 补充并入库。</div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const synonymMap = {
+      "钢琴": ["钢琴", "piano", "pianist", "keyboard"],
+      "小提琴": ["小提琴", "violin", "violinist", "strings"],
+      "古典": ["古典", "classical", "orchestra", "symphony"],
+      "吉他": ["吉他", "guitar", "guitarist"],
+      "歌手": ["歌手", "singer", "vocal", "vocalist"],
+      piano: ["piano", "pianist", "keyboard", "钢琴"],
+      violin: ["violin", "violinist", "strings", "小提琴"]
+    };
+
+    const creators = [
+      {
+        id: "ig_001",
+        username: "piano.daily",
+        displayName: "Piano Daily",
+        category: "music",
+        tags: ["piano", "pianist", "classical", "keyboard"],
+        followers: 420000,
+        engagementRate: 0.046,
+        country: "US",
+        email: "booking@pianodaily.example",
+        bio: "Pianist sharing daily classical piano practice, tutorials and performance clips.",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=Piano%20Daily",
+        profileUrl: "https://www.instagram.com/piano.daily/",
+        source: "local_creator_db",
+        lastSyncedAt: "2026-06-04T10:30:00Z"
+      },
+      {
+        id: "ig_002",
+        username: "violin.stage",
+        displayName: "Violin Stage",
+        category: "music",
+        tags: ["violin", "violinist", "strings", "classical"],
+        followers: 138000,
+        engagementRate: 0.072,
+        country: "GB",
+        email: null,
+        bio: "Violinist posting strings practice, concert excerpts and classical music education.",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=Violin%20Stage",
+        profileUrl: "https://www.instagram.com/violin.stage/",
+        source: "local_creator_db",
+        lastSyncedAt: "2026-06-01T08:12:00Z"
+      },
+      {
+        id: "ig_003",
+        username: "keyswithlina",
+        displayName: "Lina Keys",
+        category: "music",
+        tags: ["piano", "keyboard", "jazz", "tutorial"],
+        followers: 86000,
+        engagementRate: 0.058,
+        country: "DE",
+        email: "hello@linakeys.example",
+        bio: "Jazz pianist and keyboard creator making short lessons for intermediate players.",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=Lina%20Keys",
+        profileUrl: "https://www.instagram.com/keyswithlina/",
+        source: "api_cached",
+        lastSyncedAt: "2026-06-05T18:00:00Z"
+      },
+      {
+        id: "ig_004",
+        username: "classical.mika",
+        displayName: "Mika Classical",
+        category: "music",
+        tags: ["classical", "piano", "composer"],
+        followers: 1200000,
+        engagementRate: 0.031,
+        country: "JP",
+        email: "mgmt@mika-classical.example",
+        bio: "Classical pianist, composer and concert creator with piano performance reels.",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=Mika%20Classical",
+        profileUrl: "https://www.instagram.com/classical.mika/",
+        source: "local_creator_db",
+        lastSyncedAt: "2026-06-02T13:00:00Z"
+      },
+      {
+        id: "ig_005",
+        username: "strings.seoul",
+        displayName: "Strings Seoul",
+        category: "music",
+        tags: ["violin", "strings", "orchestra"],
+        followers: 640000,
+        engagementRate: 0.039,
+        country: "KR",
+        email: "collab@stringsseoul.example",
+        bio: "Violin and orchestra clips from Seoul, focused on classical strings content.",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=Strings%20Seoul",
+        profileUrl: "https://www.instagram.com/strings.seoul/",
+        source: "api_cached",
+        lastSyncedAt: "2026-05-30T16:20:00Z"
+      },
+      {
+        id: "ig_006",
+        username: "guitar.room",
+        displayName: "Guitar Room",
+        category: "music",
+        tags: ["guitar", "guitarist", "acoustic"],
+        followers: 210000,
+        engagementRate: 0.044,
+        country: "US",
+        email: null,
+        bio: "Acoustic guitarist creating music covers, practice clips and gear demos.",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=Guitar%20Room",
+        profileUrl: "https://www.instagram.com/guitar.room/",
+        source: "local_creator_db",
+        lastSyncedAt: "2026-06-03T11:00:00Z"
+      },
+      {
+        id: "ig_007",
+        username: "pianobrasil",
+        displayName: "Piano Brasil",
+        category: "music",
+        tags: ["piano", "keyboard", "latin"],
+        followers: 52000,
+        engagementRate: 0.081,
+        country: "BR",
+        email: "contato@pianobrasil.example",
+        bio: "Brazilian pianist posting keyboard improvisation, lessons and live clips.",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=Piano%20Brasil",
+        profileUrl: "https://www.instagram.com/pianobrasil/",
+        source: "user_import",
+        lastSyncedAt: "2026-06-05T09:10:00Z"
+      },
+      {
+        id: "ig_008",
+        username: "singer.paris",
+        displayName: "Singer Paris",
+        category: "music",
+        tags: ["singer", "vocal", "pop"],
+        followers: 280000,
+        engagementRate: 0.035,
+        country: "FR",
+        email: "team@singerparis.example",
+        bio: "Vocalist and pop music creator sharing covers and studio sessions.",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=Singer%20Paris",
+        profileUrl: "https://www.instagram.com/singer.paris/",
+        source: "local_creator_db",
+        lastSyncedAt: "2026-06-01T14:40:00Z"
+      },
+      {
+        id: "ig_009",
+        username: "china.piano.lab",
+        displayName: "China Piano Lab",
+        category: "music",
+        tags: ["钢琴", "piano", "classical", "education"],
+        followers: 97000,
+        engagementRate: 0.049,
+        country: "CN",
+        email: null,
+        bio: "钢琴教学、古典曲目解析和音乐学习内容。",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=China%20Piano%20Lab",
+        profileUrl: "https://www.instagram.com/china.piano.lab/",
+        source: "manual_seed",
+        lastSyncedAt: "2026-05-28T10:00:00Z"
+      },
+      {
+        id: "ig_010",
+        username: "micro.pianist",
+        displayName: "Micro Pianist",
+        category: "music",
+        tags: ["piano", "pianist"],
+        followers: 18500,
+        engagementRate: 0.096,
+        country: "US",
+        email: "collab@micropianist.example",
+        bio: "Small but high-engagement pianist creator for niche piano education audiences.",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=Micro%20Pianist",
+        profileUrl: "https://www.instagram.com/micro.pianist/",
+        source: "api_cached",
+        lastSyncedAt: "2026-06-06T07:45:00Z"
+      }
+    ];
+
+    const thirdPartyCandidates = [
+      {
+        id: "ig_api_001",
+        username: "piano.teacher.club",
+        displayName: "Piano Teacher Club",
+        category: "music",
+        tags: ["piano", "pianist", "keyboard", "education"],
+        followers: 74000,
+        engagementRate: 0.067,
+        country: "US",
+        email: "lessons@pianoteacherclub.example",
+        bio: "Piano teacher community with lessons, practice prompts and keyboard education.",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=Piano%20Teacher%20Club",
+        profileUrl: "https://www.instagram.com/piano.teacher.club/",
+        source: "third_party_api_demo",
+        lastSyncedAt: "2026-06-06T12:00:00Z"
+      },
+      {
+        id: "ig_api_002",
+        username: "violin.creator.hub",
+        displayName: "Violin Creator Hub",
+        category: "music",
+        tags: ["violin", "violinist", "strings", "education"],
+        followers: 116000,
+        engagementRate: 0.063,
+        country: "GB",
+        email: "collab@violincreatorhub.example",
+        bio: "小提琴博主 and violin teacher account focused on strings tutorials.",
+        avatarUrl: "https://api.dicebear.com/8.x/initials/svg?seed=Violin%20Creator%20Hub",
+        profileUrl: "https://www.instagram.com/violin.creator.hub/",
+        source: "third_party_api_demo",
+        lastSyncedAt: "2026-06-06T12:00:00Z"
+      }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    let latestResult = { items: [], total: 0 };
+
+    function expandKeywords(keyword) {
+      const text = String(keyword || "").trim().toLowerCase();
+      const expanded = new Set();
+      if (!text) return [];
+
+      Object.entries(synonymMap).forEach(([key, words]) => {
+        const keyHit = text.includes(String(key).toLowerCase());
+        const wordHit = words.some((word) => text.includes(String(word).toLowerCase()));
+        if (keyHit || wordHit) words.forEach((word) => expanded.add(word));
+      });
+
+      if (!expanded.size) expanded.add(text);
+      return [...expanded];
+    }
+
+    function includesAny(value, keywords) {
+      const text = String(value || "").toLowerCase();
+      return keywords.some((word) => text.includes(String(word).toLowerCase()));
+    }
+
+    function scoreCreator(creator, keywords) {
+      let score = 0;
+      if (creator.followers >= 10000) score += 12;
+      if (creator.followers >= 100000) score += 10;
+      if (creator.followers >= 1000000) score += 8;
+      if (creator.engagementRate >= 0.02) score += 15;
+      if (creator.engagementRate >= 0.04) score += 10;
+      if (creator.engagementRate >= 0.06) score += 5;
+      if (creator.bio) score += 8;
+      if (creator.country) score += 8;
+      if (creator.email) score += 10;
+      if (creator.verified) score += 5;
+      if (creator.engagementQualityScore >= 80) score += 5;
+      if (creator.fakeFollowerRisk === "low") score += 5;
+      if (creator.avatarUrl) score += 7;
+      if (creator.profileUrl || creator.username) score += 7;
+      if (keywords.length && (
+        includesAny(creator.bio, keywords) ||
+        includesAny((creator.tags || []).join(" "), keywords) ||
+        includesAny(creator.displayName, keywords)
+      )) score += 15;
+      return Math.max(0, Math.min(100, Math.round(score)));
+    }
+
+    function normalizeCreator(creator) {
+      const engagementRate = creator.engagementRate || 0;
+      const comments = creator.avgComments ?? Math.max(12, Math.round((creator.followers || 0) * engagementRate * 0.08));
+      const likes = creator.avgLikes ?? Math.max(80, Math.round((creator.followers || 0) * engagementRate - comments));
+      return {
+        ...creator,
+        displayName: creator.displayName || creator.name || creator.username,
+        tags: creator.tags || creator.niches || [],
+        profileUrl: creator.profileUrl || `https://www.instagram.com/${creator.username}/`,
+        avatarUrl: creator.avatarUrl || `https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(creator.displayName || creator.name || creator.username)}`,
+        verified: Boolean(creator.verified),
+        engagementRate,
+        avgLikes: likes,
+        avgComments: comments,
+        postsCount: creator.postsCount ?? Math.max(40, Math.round((creator.followers || 0) / 1400)),
+        recentPostAt: creator.recentPostAt || creator.lastSyncedAt,
+        audienceCountry: creator.audienceCountry || creator.country,
+        audienceGender: creator.audienceGender || "mixed",
+        audienceAgeRange: creator.audienceAgeRange || "18-34",
+        contactEmailSource: creator.email ? (creator.contactEmailSource || "bio") : null,
+        engagementQualityScore: creator.engagementQualityScore ?? Math.min(100, Math.round((creator.engagementRate || 0) * 1200)),
+        fakeFollowerRisk: creator.fakeFollowerRisk || ((creator.engagementRate || 0) >= 0.04 ? "low" : "medium")
+      };
+    }
+
+    function readQuery() {
+      const query = {
+        platform: "instagram",
+        category: $("category").value,
+        keyword: $("keyword").value.trim(),
+        minFollowers: Number($("minFollowers").value || 0),
+        maxFollowers: Number($("maxFollowers").value || Number.MAX_SAFE_INTEGER),
+        country: $("country").value,
+        emailVisible: $("emailVisible").checked,
+        minEngagementRate: Number($("minEngagementRate").value || 0),
+        maxEngagementRate: Number($("maxEngagementRate").value || 1),
+        sort: $("sort").value,
+        page: Number($("page").value || 1),
+        pageSize: Number($("pageSize").value || 20),
+        rankStart: Number($("rankStart").value || 0),
+        rankEnd: Number($("rankEnd").value || 0)
+      };
+      if (!query.rankStart || !query.rankEnd) {
+        delete query.rankStart;
+        delete query.rankEnd;
+      }
+      return query;
+    }
+
+    function searchCreators(data, query) {
+      const keywords = expandKeywords(query.keyword);
+      const matchedItems = data.map(normalizeCreator).filter((creator) => {
+        const categoryOk = query.category === "all" || creator.category === query.category;
+        const followersOk = creator.followers >= query.minFollowers && creator.followers <= query.maxFollowers;
+        const countryOk = query.country === "all" || creator.country === query.country;
+        const emailOk = query.emailVisible ? Boolean(creator.email) : true;
+        const engagementOk = creator.engagementRate >= query.minEngagementRate && creator.engagementRate <= query.maxEngagementRate;
+        const keywordOk = !keywords.length ||
+          includesAny(creator.bio, keywords) ||
+          includesAny((creator.tags || []).join(" "), keywords) ||
+          includesAny(creator.displayName, keywords) ||
+          includesAny(creator.username, keywords);
+        return categoryOk && followersOk && countryOk && emailOk && engagementOk && keywordOk;
+      }).map((creator) => ({
+        ...creator,
+        platform: "instagram",
+        niches: creator.tags,
+        name: creator.displayName,
+        score: scoreCreator(creator, keywords)
+      }));
+
+      matchedItems.sort((a, b) => {
+        if (query.sort === "followers_desc") return b.followers - a.followers;
+        if (query.sort === "engagement_desc") return b.engagementRate - a.engagementRate;
+        if (query.sort === "followers_asc") return a.followers - b.followers;
+        return b.score - a.score || b.followers - a.followers;
+      });
+
+      const rankedItems = matchedItems.map((item, index) => ({ ...item, rank: index + 1 }));
+      const total = rankedItems.length;
+      const page = Math.max(1, Number(query.page || 1));
+      const pageSize = Math.max(1, Number(query.pageSize || 20));
+      let items;
+
+      if (query.rankStart && query.rankEnd) {
+        items = rankedItems.filter((item) => item.rank >= query.rankStart && item.rank <= query.rankEnd);
+      } else {
+        const offset = (page - 1) * pageSize;
+        items = rankedItems.slice(offset, offset + pageSize);
+      }
+
+      return { items, total, page, pageSize, source: "local_creator_db" };
+    }
+
+    async function fetchRealApi(query) {
+      const params = buildParams(query);
+      const response = await fetch("/api/creators/search?" + params.toString(), {
+        headers: { "Accept": "application/json" }
+      });
+      if (!response.ok) throw new Error("API " + response.status);
+      return response.json();
+    }
+
+    async function demoApiSearch(query) {
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const localResult = searchCreators(creators, query);
+      if (localResult.total >= 3) {
+        return { ...localResult, mode: "demo_local" };
+      }
+
+      const merged = [...creators];
+      thirdPartyCandidates.forEach((candidate) => {
+        if (!merged.some((item) => item.username === candidate.username)) merged.push(candidate);
+      });
+      const supplemented = searchCreators(merged, query);
+      return {
+        ...supplemented,
+        mode: "demo_local_plus_third_party",
+        supplemented: supplemented.total > localResult.total,
+        localTotal: localResult.total
+      };
+    }
+
+    async function creatorSearchApi(query) {
+      if (location.protocol === "file:") {
+        return demoApiSearch(query);
+      }
+      try {
+        const result = await fetchRealApi(query);
+        return { ...result, mode: "real_backend" };
+      } catch (error) {
+        return demoApiSearch(query);
+      }
+    }
+
+    function formatFollowers(value) {
+      if (value >= 100000000) return (value / 100000000).toFixed(1) + "亿";
+      if (value >= 10000) return (value / 10000).toFixed(value % 10000 ? 1 : 0) + "万";
+      return String(value);
+    }
+
+    function formatPercent(value) {
+      return (value * 100).toFixed(1) + "%";
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function countryName(code) {
+      return {
+        US: "美国", GB: "英国", DE: "德国", FR: "法国", JP: "日本", KR: "韩国", CN: "中国", BR: "巴西"
+      }[code] || code;
+    }
+
+    function buildParams(query) {
+      const params = new URLSearchParams();
+      Object.entries(query).forEach(([key, value]) => {
+        if (value !== "" && value !== false && value !== "all") params.set(key, value);
+      });
+      return params;
+    }
+
+    function updateApiPreview(query) {
+      const params = buildParams(query);
+      $("apiPreview").textContent = "/api/creators/search?" + params.toString();
+      $("expandedTags").innerHTML = expandKeywords(query.keyword).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("");
+    }
+
+    function render(result) {
+      latestResult = result;
+      const items = result.items;
+      const avgScore = items.length ? Math.round(items.reduce((sum, item) => sum + item.score, 0) / items.length) : 0;
+      const avgEngagement = items.length ? items.reduce((sum, item) => sum + item.engagementRate, 0) / items.length : 0;
+      const emailCount = items.filter((item) => item.email).length;
+
+      $("total").textContent = result.total;
+      $("avgScore").textContent = avgScore;
+      $("avgEngagement").textContent = formatPercent(avgEngagement);
+      $("emailCount").textContent = emailCount;
+      $("empty").style.display = items.length ? "none" : "block";
+      $("cards").innerHTML = items.map((rawItem) => {
+        const item = normalizeCreator(rawItem);
+        return `
+        <article class="card">
+          <div class="profile">
+            <img class="avatar" src="${escapeHtml(item.avatarUrl)}" alt="${escapeHtml(item.displayName)}" loading="lazy">
+            <div class="name">
+              <b>${escapeHtml(item.displayName)}</b>
+              <span>@${escapeHtml(item.username)} · ${escapeHtml(countryName(item.country))}</span>
+            </div>
+            <div class="score">${item.score}</div>
+          </div>
+          <p class="bio">${escapeHtml(item.bio)}</p>
+          <div class="pill-row">
+            ${item.tags.map((tag) => `<span class="pill">${escapeHtml(tag)}</span>`).join("")}
+            <span class="pill ${item.email ? "email" : "no-email"}">${item.email ? "邮箱可见" : "邮箱未公开"}</span>
+          </div>
+          <div class="numbers">
+            <div class="number"><span>粉丝</span><b>${formatFollowers(item.followers)}</b></div>
+            <div class="number"><span>互动率</span><b>${formatPercent(item.engagementRate)}</b></div>
+            <div class="number"><span>均赞/均评</span><b>${formatFollowers(item.avgLikes)} / ${formatFollowers(item.avgComments)}</b></div>
+            <div class="number"><span>帖子</span><b>${formatFollowers(item.postsCount)}</b></div>
+            <div class="number"><span>受众</span><b>${escapeHtml(countryName(item.audienceCountry))} · ${escapeHtml(item.audienceAgeRange)}</b></div>
+            <div class="number"><span>风控</span><b>${escapeHtml(item.fakeFollowerRisk)} · ${item.engagementQualityScore}</b></div>
+          </div>
+          <div class="card-foot">
+            <span class="source">#${item.rank || "-"} · ${item.verified ? "已认证" : "未认证"} · 邮箱来源：${escapeHtml(item.contactEmailSource || "无")} · ${escapeHtml(item.source)}</span>
+            <a href="${escapeHtml(item.profileUrl)}" target="_blank" rel="noopener">打开 Instagram</a>
+          </div>
+        </article>
+      `;
+      }).join("");
+    }
+
+    async function runSearch() {
+      const query = readQuery();
+      updateApiPreview(query);
+      $("statusText").textContent = "正在请求 /api/creators/search；如果本地没有后端，会自动进入演示模式...";
+      $("searchBtn").disabled = true;
+      try {
+        const result = await creatorSearchApi(query);
+        const modeText = {
+          real_backend: "真实后端",
+          demo_local: "演示本地库",
+          demo_local_plus_third_party: "演示本地库 + 第三方补充"
+        }[result.mode] || "未知来源";
+        const suffix = result.supplemented
+          ? `，本地命中 ${result.localTotal} 条后调用第三方补充并标准化`
+          : "";
+        $("statusText").textContent = `返回 ${result.total} 条 Instagram 创作者，来源：${modeText}${suffix}`;
+        render(result);
+      } finally {
+        $("searchBtn").disabled = false;
+      }
+    }
+
+    function resetForm() {
+      $("category").value = "music";
+      $("keyword").value = "钢琴";
+      $("country").value = "all";
+      $("sort").value = "score_desc";
+      $("minFollowers").value = 10000;
+      $("maxFollowers").value = 5000000;
+      $("minEngagementRate").value = 0.02;
+      $("maxEngagementRate").value = 0.12;
+      $("page").value = 1;
+      $("pageSize").value = 20;
+      $("rankStart").value = "";
+      $("rankEnd").value = "";
+      $("emailVisible").checked = false;
+      runSearch();
+    }
+
+    function exportJson() {
+      const payload = JSON.stringify(latestResult, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "instagram-creators-search-result.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    ["category", "keyword", "country", "sort", "minFollowers", "maxFollowers", "minEngagementRate", "maxEngagementRate", "page", "pageSize", "rankStart", "rankEnd", "emailVisible"].forEach((id) => {
+      $(id).addEventListener(id === "keyword" ? "input" : "change", () => {
+        updateApiPreview(readQuery());
+      });
+    });
+    $("searchBtn").addEventListener("click", runSearch);
+    $("resetBtn").addEventListener("click", resetForm);
+    $("exportBtn").addEventListener("click", exportJson);
+
+    runSearch();
+  </script>
+</body>
+</html>
